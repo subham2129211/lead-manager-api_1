@@ -1,121 +1,314 @@
-# 🧾 Lead Manager API
+# 🚀 Lead Manager API
 
-A simple RESTful API built with **Node.js**, **Express**, **TypeScript**, and **MySQL** to manage lead entries.
+A comprehensive, production-ready REST API built with **Node.js**, **Express**, **TypeScript**, **MySQL**, and **JWT Authentication** for managing leads with full CRUD operations, CSV upload functionality, and Swagger documentation.
 
----
+## ✨ Features
 
-## ⚙️ Tech Stack
+- 🔐 **JWT Authentication** - Secure user registration and login
+- 📊 **Full CRUD Operations** - Create, Read, Update, Delete leads
+- 📁 **CSV Upload** - Bulk import leads with validation
+- 🔍 **Advanced Filtering** - Search and filter leads by status, company, etc.
+- 📄 **Pagination** - Efficient data loading with pagination
+- 📚 **Swagger Documentation** - Interactive API documentation
+- 🛡️ **Security** - Rate limiting, input validation, and data sanitization
+- 🏥 **Health Monitoring** - Health check endpoints
+- 🎯 **Production Ready** - Error handling, logging, and environment configuration
 
-- Node.js + Express
-- TypeScript
-- MySQL
-- Postman (for testing)
+## 🛠️ Tech Stack
 
----
+- **Backend**: Node.js + Express + TypeScript
+- **Database**: MySQL with connection pooling
+- **Authentication**: JWT (JSON Web Tokens)
+- **Validation**: Joi for input validation
+- **File Upload**: Multer for CSV processing
+- **Documentation**: Swagger UI
+- **Security**: Helmet, CORS, Rate Limiting
+- **Password Hashing**: bcryptjs
 
-## 🚀 Getting Started
+## 🚀 Quick Start
 
-### 1. Clone the Repository
+### Prerequisites
+- Node.js (v16 or higher)
+- MySQL (v8.0 or higher)
+- npm or yarn
+
+### 1. Clone and Install
 
 ```bash
-git clone https://github.com/your-username/lead-manager-api.git
+git clone https://github.com/subham2129211/lead-manager-api.git
 cd lead-manager-api
-
-2. Install Dependencies
-
 npm install
+```
 
-3. Environment Variables
-Create a .env file in the root:
+### 2. Environment Setup
 
-PORT=3001
+Create a `.env` file in the root directory:
+
+```env
+# Server Configuration
+PORT=5000
+NODE_ENV=development
+
+# Database Configuration
 DB_HOST=localhost
 DB_USER=root
-DB_PASSWORD=your_mysql_password
+DB_PASSWORD=
 DB_NAME=leads_db
 
-4. Setup MySQL
+# JWT Configuration
+JWT_SECRET=
+JWT_EXPIRES_IN=24h
 
-Login to MySQL and run:
+# Rate Limiting
+RATE_LIMIT_WINDOW_MS=900000
+RATE_LIMIT_MAX_REQUESTS=100
+```
 
+### 3. Database Setup
+
+Run the database setup script:
+
+```bash
+mysql -u root -p < database/setup.sql
+```
+
+Or manually create the database and tables:
+
+```sql
 CREATE DATABASE leads_db;
-
 USE leads_db;
+-- Then run the SQL commands from database/setup.sql
+```
 
-CREATE TABLE leads (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(255),
-  email VARCHAR(255),
-  phone VARCHAR(15)
-);
+### 4. Start the Server
 
-5. Start the Development Server
-
+```bash
+# Development
 npm run dev
-Server will run at http://localhost:3001
 
-📮 API Endpoints
+# Production
+npm run build
+npm start
+```
 
-➕ POST /api/leads
-Request Body (JSON):
+The server will start at `http://localhost:5000`
+
+## 📚 API Documentation
+
+### Interactive Documentation
+Visit `http://localhost:5000/api-docs` for the complete Swagger UI documentation.
+
+### Health Check
+- **GET** `/health` - Server health status
+
+### Authentication Endpoints
+
+#### Register User
+```http
+POST /api/auth/register
+Content-Type: application/json
 
 {
-  "name": "Subham Pratik",
-  "email": "sp@example.com",
-  "phone": "1234567890"
+  "username": "johndoe",
+  "email": "john@example.com",
+  "password": "password123"
 }
+```
 
-Response:
+#### Login User
+```http
+POST /api/auth/login
+Content-Type: application/json
 
 {
-  "message": "Lead created",
-  "result": {
-    "affectedRows": 1,
-    "insertId": 1,
-    ...
-  }
+  "email": "john@example.com",
+  "password": "password123"
 }
+```
 
-📥 GET /api/leads
-Returns all leads in the database.
+### Lead Management Endpoints
 
-Example Response:
+All lead endpoints require authentication. Include the JWT token in the Authorization header:
+```
+Authorization: Bearer <your-jwt-token>
+```
 
-[
-  {
-    "id": 1,
-    "name": "Subham Pratik",
-    "email": "sp@example.com",
-    "phone": "1234567890"
-  }
-]
+#### Get All Leads (with pagination and filtering)
+```http
+GET /api/leads?page=1&limit=10&search=john&status=new
+```
 
-🧪 Testing the API (Postman)
-Open Postman Desktop App.
+#### Get Lead by ID
+```http
+GET /api/leads/1
+```
 
-Create a new request:
+#### Create Lead
+```http
+POST /api/leads
+Content-Type: application/json
 
-For GET: http://localhost:3001/api/leads
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "phone": "1234567890",
+  "company": "Acme Corp",
+  "status": "new",
+  "source": "website",
+  "notes": "Interested in premium package"
+}
+```
 
-For POST: Use same URL with POST method and JSON body
+#### Update Lead
+```http
+PUT /api/leads/1
+Content-Type: application/json
 
-If Postman gives "Cloud Agent" error, switch to Desktop Agent.
+{
+  "status": "contacted",
+  "notes": "Follow up completed"
+}
+```
 
-📁 Project Structure
+#### Delete Lead
+```http
+DELETE /api/leads/1
+```
 
+#### Upload CSV
+```http
+POST /api/leads/upload
+Content-Type: multipart/form-data
+
+file: <csv-file>
+```
+
+**CSV Format:**
+```csv
+name,email,phone,company,status,source,notes
+John Doe,john@example.com,1234567890,Acme Corp,new,website,Interested in premium
+Jane Smith,jane@example.com,0987654321,Tech Inc,contacted,referral,Follow up needed
+```
+
+## 🏗️ Project Structure
+
+```
 lead-manager-api/
 ├── src/
-│   ├── routes/
+│   ├── config/
+│   │   ├── db.ts              # Database configuration
+│   │   └── swagger.ts         # Swagger documentation config
 │   ├── controllers/
-│   ├── db.ts
-│   └── index.ts
-├── .env
+│   │   ├── auth.controller.ts # Authentication logic
+│   │   └── lead.controller.ts # Lead management logic
+│   ├── middlewares/
+│   │   ├── auth.ts            # JWT authentication middleware
+│   │   ├── upload.ts          # File upload middleware
+│   │   └── validateLead.ts    # Input validation middleware
+│   ├── models/
+│   │   └── user.model.ts      # User data model
+│   ├── routes/
+│   │   ├── auth.routes.ts     # Authentication routes
+│   │   └── lead.routes.ts     # Lead management routes
+│   ├── utils/
+│   │   └── logger.ts          # Logging utility
+│   └── index.ts               # Application entry point
+├── database/
+│   └── setup.sql              # Database schema and sample data
+├── sample-data/
+│   └── sample-leads.csv       # Sample CSV for testing
+├── uploads/                   # Temporary file storage
 ├── package.json
 ├── tsconfig.json
 └── README.md
+```
 
-👨‍💻 Author
-Built by Subham Pratik
+## 🔧 Development
 
-📜 License
-MIT License
+### Available Scripts
+
+```bash
+npm run dev      # Start development server with hot reload
+npm run build    # Build TypeScript to JavaScript
+npm start        # Start production server
+```
+
+### Testing with Postman
+
+1. Import the API collection (if available)
+2. Start with registration/login to get JWT token
+3. Use the token in Authorization header for protected routes
+4. Test CSV upload with the sample file in `sample-data/`
+
+### Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `PORT` | Server port | `5000` |
+| `NODE_ENV` | Environment | `development` |
+| `DB_HOST` | Database host | `localhost` |
+| `DB_USER` | Database user | `root` |
+| `DB_PASSWORD` | Database password | - |
+| `DB_NAME` | Database name | `leads_db` |
+| `JWT_SECRET` | JWT secret key | - |
+| `JWT_EXPIRES_IN` | Token expiration | `24h` |
+
+## 🚀 Deployment
+
+### Production Checklist
+
+1. ✅ Set `NODE_ENV=production`
+2. ✅ Use strong JWT secret
+3. ✅ Configure production database
+4. ✅ Set up proper logging
+5. ✅ Configure rate limiting
+6. ✅ Set up monitoring and health checks
+
+### Docker Deployment (Optional)
+
+```dockerfile
+FROM node:18-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --only=production
+COPY dist ./dist
+EXPOSE 5000
+CMD ["npm", "start"]
+```
+
+## 📊 Performance Features
+
+- **Connection Pooling**: Efficient database connections
+- **Rate Limiting**: Prevents abuse and ensures fair usage
+- **Input Validation**: Prevents invalid data and security issues
+- **Pagination**: Handles large datasets efficiently
+- **Indexed Queries**: Optimized database performance
+
+## 🔒 Security Features
+
+- **JWT Authentication**: Secure token-based auth
+- **Password Hashing**: bcrypt for password security
+- **Input Sanitization**: Prevents injection attacks
+- **Rate Limiting**: Prevents brute force attacks
+- **CORS Configuration**: Controlled cross-origin requests
+- **Helmet**: Security headers
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Commit your changes
+4. Push to the branch
+5. Create a Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## 👨‍💻 Author
+
+Built with ❤️ by Subham Pratik Das
+
+---
+
+**Ready to manage leads like a pro?** 🚀 Start the server and visit `/api-docs` to explore the interactive documentation!

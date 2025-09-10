@@ -1,0 +1,11 @@
+name,email,phone,company,status,source,notes
+Alice Johnson,alice.johnson@techcorp.com,5551234567,TechCorp Inc,new,website,Interested in enterprise solutions
+Michael Brown,michael.brown@startup.io,5552345678,StartupIO,contacted,referral,Referred by existing client
+Sarah Wilson,sarah.wilson@bigcorp.com,5553456789,BigCorp Ltd,qualified,cold_call,Ready for demo
+David Lee,david.lee@innovate.com,5554567890,InnovateTech,proposal,website,Comparing with competitors
+Emily Davis,emily.davis@growth.com,5555678901,Growth Solutions,negotiation,referral,Price negotiation in progress
+James Miller,james.miller@scale.com,5556789012,ScaleUp Inc,closed_won,website,Signed contract
+Lisa Garcia,lisa.garcia@expand.com,5557890123,ExpandCorp,closed_lost,cold_call,Chose competitor
+Robert Martinez,robert.martinez@boost.com,5558901234,BoostTech,new,website,Initial inquiry
+Jennifer Anderson,jennifer.anderson@rise.com,5559012345,RiseCorp,contacted,referral,Follow up scheduled
+Christopher Taylor,christopher.taylor@peak.com,5550123456,PeakSolutions,qualified,website,Technical requirements discussed
